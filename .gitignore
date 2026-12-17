@@ -3,6 +3,7 @@
 sessions/
 transcripts/
 kernel-experiences/
+distillation/
 # Local secrets and Python caches
 .env
 .env.*

@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "mode": "session-file",
+  "language": "zh",
+  "summary": "合成示例。4 路切分仅在本次长 KV 测试中获益，短 KV 退化。16 路切分未通过正确性检查。",
+  "sources": [
+    {
+      "id": "S1", "kind": "jsonl", "coverage": "partial",
+      "scope": "合成测试 L1–19，GPU-X，FP16，batch=1，head_dim=128，预热 10 次，计时 50 次取中位数，atol=0.02。",
+      "total_lines": 19, "recognized_events": 15,
+      "gaps": ["L19 格式异常。缺少运行时版本和 profiler 数据。"]
+    }
+  ],
+  "experiments": [
+    {
+      "id": "E01", "source": "S1", "locations": ["S1:L2-10"],
+      "case": "paged decode，KV=32768", "change": "split_kv 1 → 4",
+      "hypothesis": "增加并行度", "build": "unknown", "correctness": "pass",
+      "evidence": "measured", "comparable": true, "run": "bench-A",
+      "metric": "latency", "unit": "us", "baseline": 42.5, "result": 28.1,
+      "limits": ["未直接测量并行度"]
+    },
+    {
+      "id": "E02", "source": "S1", "locations": ["S1:L2-10"],
+      "case": "paged decode，KV=1024", "change": "split_kv 1 → 4",
+      "correctness": "pass", "evidence": "measured", "comparable": true, "run": "bench-A",
+      "metric": "latency", "unit": "us", "baseline": 8.0, "result": 10.4
+    },
+    {
+      "id": "E03", "source": "S1", "locations": ["S1:L4-5", "S1:L12-14"],
+      "case": "paged decode，KV=32768", "change": "split_kv 1 → 16",
+      "correctness": "fail", "evidence": "measured", "comparable": false, "run": "bench-B",
+      "metric": "latency", "unit": "us", "baseline": 42.5, "result": 21.0,
+      "limits": ["最大误差 0.18 超过容差 0.02"]
+    }
+  ],
+  "experiences": [
+    {
+      "id": "split4-long-kv", "title": "在已测长 KV 场景试验 4 路切分",
+      "category": "optimization",
+      "applicability": {"operator": "paged_decode_attention", "hardware": "GPU-X",
+        "shapes": ["batch=1, KV=32768, head_dim=128"], "constraints": ["FP16"]},
+      "trigger": "长 KV 场景需要提高并行度时",
+      "action": "对照单路基线测试 4 路切分，只对已验证场景启用。",
+      "mechanism": "增加 CTA 并行度是待验证假设。",
+      "experiment_ids": ["E01"], "counterexample_ids": ["E02"],
+      "tradeoffs": ["额外归约可能抵消收益"],
+      "validation_steps": ["检查数值误差", "按相同条件重复计时并补测中间 KV 长度"],
+      "rollback_condition": "正确性失败或无稳定收益时切回单路实现。",
+      "confidence": "observed-once", "status": "candidate",
+      "rationale": "长 KV 单次实测获益，短 KV 有反例，无法确定切换阈值。"
+    },
+    {
+      "id": "split16-error", "title": "排查 16 路切分的数值错误",
+      "category": "failure",
+      "applicability": {"operator": "paged_decode_attention", "hardware": "GPU-X",
+        "shapes": ["batch=1, KV=32768, head_dim=128"], "constraints": ["FP16"]},
+      "trigger": "16 路切分误差超出容差时",
+      "action": "停用该配置，隔离检查分区边界和归约。",
+      "mechanism": "根因未知。", "experiment_ids": ["E03"],
+      "validation_steps": ["逐分区对比参考实现的输出"],
+      "rollback_condition": "误差超限时回退到正确实现。",
+      "confidence": "contradicted", "status": "do-not-use-under-tested-conditions",
+      "rationale": "数值错误使这次计时无法支持加速结论。"
+    }
+  ],
+  "follow_up": ["补测边界长度并复核运行时和编译参数。"]
+}

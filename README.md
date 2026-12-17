@@ -39,7 +39,7 @@ The mode names are natural-language instructions to the agent, not flags for the
 $kernel-experience-distillation
 ```
 
-This reviews the ongoing optimization task and extracts positive and negative lessons, applicability conditions, and validation steps. If earlier context was compacted, the review states what is missing instead of assuming full coverage. Add "draft a candidate SKILL.md" when you want a proposed reusable skill.
+This reviews the ongoing optimization task and extracts positive and negative lessons, applicability conditions, and validation steps. If earlier context was compacted, the review states what is missing instead of assuming full coverage. The default local output includes a review draft when evidence supports one.
 
 ### 2. One historical session
 
@@ -74,7 +74,31 @@ python3 "$PARSER" /absolute/path/to/first.jsonl /absolute/path/to/second.jsonl -
 
 Remove `--inspect` to emit selected events and coverage. For long sources use `--start-line` and `--end-line` with one file at a time. Multi-file aliases follow argument order (`S1`, `S2`, ...); standalone extraction labels its one source `S1`, so preserve the original alias when combining manually.
 
-The skill is review-only by default. It does not overwrite or install generated skills unless explicitly authorized.
+## Review output · v1.0
+
+All three source modes use the same [output protocol](kernel-experience-distillation/references/output-protocol.md). A normal invocation in a writable coding workspace creates a new `./distillation/<run-id>/` directory. The writer makes no network calls and never installs a draft. Review your model and workspace data policies before using sensitive material.
+
+| File | Use |
+| --- | --- |
+| `report.md` | Review the results, limitations, evidence locations and next tests. |
+| `experiments.json` | Read the source manifest, attempts, correctness checks and derived speedups. |
+| `experiences.yaml` | Retrieve scoped lessons and follow their experiment IDs to supporting and conflicting evidence. The file uses JSON-compatible YAML 1.2. |
+| `candidate-skill/SKILL.md` | Review eligible strategies. If none qualify, this contains an explanation without installable frontmatter. |
+
+Add `output: inline` to a prompt for a chat-only review. Read-only environments use this fallback. Set `output-dir: /path/to/reviews` to change the parent directory. Consider a private location outside your project when handling proprietary logs. The ignore rules in this repository apply only here.
+
+The agent distills evidence first. The standard-library writer takes that structured JSON as input. It recomputes latency and throughput ratios, validates references and writes all four files. Unverified, incorrect or incomparable results receive a null speedup. Verification checks file consistency and leaves experimental claims for human review.
+
+Try the included [synthetic example](kernel-experience-distillation/references/example-review.json) without a GPU or model call, from the repository root.
+
+```bash
+SKILL=kernel-experience-distillation
+python3 "$SKILL/scripts/write_review.py" "$SKILL/references/example-review.json" --check-only
+python3 "$SKILL/scripts/write_review.py" "$SKILL/references/example-review.json" --run-id demo
+python3 "$SKILL/scripts/write_review.py" --verify ./distillation/demo
+```
+
+The writer refuses to overwrite an existing run. Omit `--run-id` for a new timestamped directory each time. Use the directory in the JSON receipt for subsequent verification.
 
 ## Tests
 
@@ -84,7 +108,7 @@ Run the regression suite without GPU access or third-party packages:
 python3 -m unittest discover -s tests -v
 ```
 
-The tests use generated synthetic JSONL to check single-file compatibility, coverage, multi-source isolation, duplicate detection, incomplete sources and input validation.
+Synthetic tests cover all source modes, conflicting or duplicate evidence, speedup calculation, failed checks, candidate eligibility, run collisions, and consistency of all four output files.
 
 ## Data handling
 

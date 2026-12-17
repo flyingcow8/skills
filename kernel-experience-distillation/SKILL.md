@@ -62,14 +62,13 @@ For **multi-session**, build a cross-source comparison by matching operator, imp
 
 Do not recommend incorrect kernels just because they have lower latency. Distill their failure conditions instead. Separate portable engineering workflows from hardware-specific claims. Keep unresolved hypotheses separate from observed results.
 
-## 4. Deliver a reviewable result
+## 4. Deliver a versioned review
 
-Use [references/report-template.md](references/report-template.md):
+Read [references/output-protocol.md](references/output-protocol.md) and use the field structure of [references/example-review.json](references/example-review.json). Never reuse its synthetic findings. Apply the same protocol to every source mode.
 
-1. Mode, source manifest, coverage and per-source chronological experiment tables.
-2. Evidence-backed candidates, including negative experience and unresolved questions. For multi-session, include a cross-source synthesis with independent evidence, agreement, conflicts and portability limits.
-3. A concise proposed SKILL.md or patch if requested, with concrete triggers, procedures, validation and rollback checks. Include only generalized, appropriately scoped guidance; cite the associated candidate IDs in the report.
+- In a writable coding workspace, default to a local review bundle. Prepare one sanitized JSON object from the selected evidence. Use the bundled `scripts/write_review.py` via stdin or a private temporary file. It computes outcomes and speedups, writes a fresh `distillation/<run-id>/` directory and checks all four outputs. Honor a user-selected `output-dir` as the parent. Keep reports out of installed skill paths.
+- For `output: inline`, read-only requests or environments without write access, return the review in chat using [references/report-template.md](references/report-template.md). Skip disk writes. If tooling is unavailable, disclose the limitation and give the best supported review.
+- Keep incomplete or conflicting results in the report. Only measured, correct, scoped improvements with supporting experiment IDs qualify for the draft. When none qualify, keep a brief explanation in the draft file without installable frontmatter.
+- After a successful write, state the most important lesson and caveat, output directory, experiment and experience counts, and number of draft rules. Distinguish internal file validation from experimental verification. Describe missing evidence or save failures explicitly.
 
-Default to review only: show the report and proposed changes. Do not overwrite, install, publish, or update any skill or project knowledge base unless the user explicitly authorizes the operation and destination. Do not persist raw session data in the reusable skill. When skill changes are requested, follow the applicable skill-creation workflow and preserve existing nonconflicting guidance.
-
-Use the user's language for the report and retain technical identifiers/units. Prefer actionable rules over an exhaustive conversation summary.
+All generated material is for review. Never install, overwrite, publish, or commit a generated skill or project knowledge base as part of distillation. If the user separately authorizes promotion, use the applicable skill creation workflow and preserve existing guidance. Never embed raw session data in reusable instructions. Use the user's language for the report and preserve technical identifiers and units.
