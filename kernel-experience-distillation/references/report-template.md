@@ -1,10 +1,13 @@
 # Kernel Session Review
 
-## Coverage
-- User-selected source label(s) and source line range(s); parsed/total records, malformed/unsupported records and gaps. Omit sensitive paths/identifiers.
+## Mode and coverage
+- Mode: current-session, session-file, or multi-session. Report the cutoff for visible current-session context; never claim that compacted or unavailable turns were reviewed.
+- Source manifest: C for current conversation, S1/S2/... for selected files or transcripts. Record alias, supplied source label, line/turn range, parsed/total records if available, malformed/unsupported records, duplicate/overlap notices and gaps. Omit sensitive paths/identifiers. For current-session, use observable turn/tool anchors and mark report-local IDs.
 - Workload, device/runtime, benchmark method, correctness tolerance; identify unknowns and incomparable runs.
 
 ## Attempts
+Repeat the table separately for each source in multi-session. Use source-qualified references (S1:L17, C:turn-anchor); IDs must remain unique.
+
 | ID | Case / hypothesis | Change | Build / correctness | Baseline → result (metric/unit) | Speedup / outcome | Evidence |
 |---|---|---|---|---|---|---|
 
@@ -26,8 +29,8 @@ trigger: observed condition that motivates the decision
 action: proposed concrete transformation
 mechanism: plausible reason, and whether supported by evidence
 evidence:
-  - source: anonymized source label
-    lines: []
+  - source: C or S1
+    location: source-qualified line range, turn or call anchor
     correctness: unknown
     metrics: []
     comparison_limits: []
@@ -40,6 +43,12 @@ status: needs-verification # candidate or do-not-use-under-tested-conditions
 ```
 
 Use actual evidence, not placeholders presented as findings. Omit irrelevant optional fields or mark unknown. Preserve measured values and units. One report can refer to several source sessions by label.
+
+## Cross-source synthesis (multi-session only)
+| Candidate | Supporting independent evidence | Counterexamples / conflicts | Comparable conditions and limits | Confidence / validation needed |
+|---|---|---|---|---|
+
+Identify repeated copies/forks/retellings and exclude them from independent experiment counts. Explicitly qualify conflicting cases, incompatible metrics or uncertain provenance. Keep distinct hardware and shape scopes.
 
 ## Proposed skill changes
 - Skill name and intent.

@@ -3,7 +3,7 @@
 ## Reconstruct and compare
 
 - Define the unit of analysis as an optimization attempt (hypothesis → code/config change → build → correctness → benchmark/profiling → decision). An attempt may span many tool events; a single tool result may include multiple shapes. Distinguish unsuccessful builds, numerical failures, performance regressions, inconclusive tests and successful runs.
-- Link each claim to exact source lines (for example L17, L21–24), plus call IDs if needed. A command invocation is not proof of successful execution. An assistant's explanation of a result is not the measurement itself.
+- Link each claim to source-qualified locations (for example S1:L17, S2:L21–24), plus call IDs if needed. In current-session, use report-local visible turn/tool anchors instead of inventing original log line numbers. A command invocation is not proof of successful execution. An assistant's explanation of a result is not the measurement itself.
 - For latency, compare baseline/optimized and compute speedup = baseline / optimized; latency reduction = (baseline - optimized) / baseline × 100%. For throughput, compute speedup = optimized/baseline. Never divide incompatible metrics; normalize time units first. Keep measured values, units and shape labels visible.
 - Match device/architecture, operator and implementation, input shape and layout, dtype, correctness tolerance, measurement method (warmup, repetitions, statistic, stream, CUDA Graph mode), and other relevant runtime settings. Record unknowns; don't call partially specified setups identical. Do not compare different workloads or baseline revisions as though only a single code optimization changed.
 - If multiple code changes were bundled together, attribute improvement to the bundle, not an isolated technique without ablation. Distinguish independent tests from repeated logging of the same test.
@@ -27,3 +27,13 @@ Use candidate status even for a replicated lesson until its intended applicabili
 For each proposed rule include a plausible mechanism (mark unverified mechanisms), testing steps, conditions for switching strategies and required validation. Prefer "try X if Y; measure Z; revert if W" over "always use X."
 
 For conflicting cases (e.g. split-KV helps low batch and long KV, regresses short KV), keep separate observations and propose a conditional rule rather than averaging away the regression.
+
+## Consolidate multiple sources
+
+- Declare a source manifest and scope first. Use the original source alias and line/turn reference in every observation. Keep tool-call matching local to each source; identical call IDs in different files are not sufficient evidence of the same run.
+- Build per-source attempts before clustering candidate lessons by transformation, bottleneck and applicability. Preserve each distinct baseline and test configuration.
+- Check independence: exact file copies, shared prefixes from resume/fork, identical experiment outputs and retold results are not independent measurements. Flag ambiguous provenance and avoid counting them as additional confirmations. Duplicate files can still be retained in the audit trail.
+- Compare normalized units only within compatible cases. Cross-session speedups are relative to their own baselines; do not compute a pooled ratio or mean across incomparable baselines, devices, workloads or benchmark methods.
+- A replicated candidate requires evidence of distinct comparable correct experiments; absence of conflicting evidence is not replication. If distinct shapes show differing effects, retain each scope. If genuinely comparable repeats disagree, label contradicted or needs-verification and propose the smallest isolating test.
+- Cross-device validation is distinct from cross-shape validation. Do not assume instruction semantics, execution width, compiler behavior, occupancy or memory costs transfer across architectures. Split portable workflow advice from device-specific performance claims.
+- When combining a visible current conversation and historic logs, check whether the current conversation is a continuation or summary of those logs; avoid double counting.

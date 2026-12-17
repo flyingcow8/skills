@@ -1,8 +1,8 @@
 interface:
   display_name: Kernel Experience Distillation
   short_description: Distill evidence-backed GPU optimization lessons
-  default_prompt: Use $kernel-experience-distillation to review the specified Codex
-    session and extract reusable GPU kernel optimization experience.
+  default_prompt: Use $kernel-experience-distillation to distill GPU kernel optimization
+    experience from our current session.
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:
