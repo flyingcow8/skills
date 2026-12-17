@@ -1,0 +1,11 @@
+# Never commit raw Agent sessions or extracted transcripts.
+*.jsonl
+sessions/
+transcripts/
+kernel-experiences/
+# Local secrets and Python caches
+.env
+.env.*
+__pycache__/
+*.py[cod]
+.DS_Store
